@@ -1,0 +1,34 @@
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python caching & build
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Local databases & uploads
+*.db
+backend/knowledgehub.db
+backend/uploads/
+backend/chroma_data/
+
+# Environment configurations (Secrets)
+.env
+backend/.env
+
+# Node.js (Frontend)
+frontend/node_modules/
+frontend/dist/
+frontend/yarn-error.log
+frontend/.pnpm-debug.log
+
+# IDEs & System files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
