@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
     DATABASE_URL: str = "sqlite+aiosqlite:///./knowledgehub.db"
     UPLOAD_DIR: str = "./uploads"
-    GEMINI_API_KEY: str = ""
+    GROQ_API_KEY: str = ""
     CHROMA_PERSIST_DIR: str = "./chroma_data"
     MAX_FILE_SIZE: int = 10485760
     ALLOWED_EXTENSIONS: list[str] = [".pdf", ".txt"]

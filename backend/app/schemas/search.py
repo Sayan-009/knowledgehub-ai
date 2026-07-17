@@ -4,7 +4,7 @@ from typing import Optional
 
 class SearchRequest(BaseModel):
     query: str
-    top_k: int = 5
+    top_k: int = 15
 
 
 class SearchResult(BaseModel):

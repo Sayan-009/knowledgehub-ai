@@ -41,7 +41,7 @@ def store_chunks(
 def search_similar(
     user_id: int,
     query_embedding: List[float],
-    top_k: int = 5
+    top_k: int = 15
 ) -> List[Dict[str, Any]]:
     """Search for similar chunks in the user's ChromaDB collection."""
     try:

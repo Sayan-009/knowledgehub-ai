@@ -1,7 +1,7 @@
 import re
 
 
-def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50) -> list[dict]:
+def chunk_text(text: str, chunk_size: int = 1200, overlap: int = 250) -> list[dict]:
     """Split text into overlapping chunks with sentence-aware boundaries."""
     if not text:
         return []

@@ -54,7 +54,7 @@ export const users = {
     apiClient.delete('/users/me'),
 };
 
-// ─── Documents ────────────────────────────────────────────────────────────────
+// ─── Documents ──────────────────────────────────────────────────────────────
 export const documents = {
   upload: (file: File) => {
     const formData = new FormData();

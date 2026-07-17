@@ -48,6 +48,16 @@ export function Documents() {
 
   useEffect(() => { loadDocs(); }, [loadDocs]);
 
+  // Auto-refresh to update processing status every 8 seconds
+  useEffect(() => {
+    const hasProcessing = docs.some(d => !d.is_processed);
+    if (!hasProcessing) return;
+    const interval = setInterval(() => {
+      docsApi.list().then(r => setDocs(r.data.documents)).catch(() => {});
+    }, 8000);
+    return () => clearInterval(interval);
+  }, [docs]);
+
   const handleUpload = async () => {
     if (!uploadFile) return;
     setIsUploading(true);
@@ -124,8 +134,18 @@ export function Documents() {
   const formatDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
   if (isLoading) return (
-    <div className="flex items-center justify-center h-64">
-      <LoadingSpinner size="lg" text="Loading documents..." />
+    <div className="space-y-6 animate-fade-in">
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="h-7 w-48 bg-slate-800 rounded-lg animate-pulse" />
+          <div className="h-4 w-64 bg-slate-800/60 rounded mt-2 animate-pulse" />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {[1,2,3].map(i => (
+          <div key={i} className="glass-card p-5 h-48 animate-pulse" />
+        ))}
+      </div>
     </div>
   );
 

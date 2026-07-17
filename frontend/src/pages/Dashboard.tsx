@@ -25,6 +25,16 @@ export function Dashboard() {
     ]).finally(() => setIsLoading(false));
   }, []);
 
+  // Auto-refresh to update processing status every 8 seconds
+  useEffect(() => {
+    const hasProcessing = docs.some(d => !d.is_processed);
+    if (!hasProcessing) return;
+    const interval = setInterval(() => {
+      docsApi.list().then(r => setDocs(r.data.documents)).catch(() => {});
+    }, 8000);
+    return () => clearInterval(interval);
+  }, [docs]);
+
   const processedDocs = docs.filter(d => d.is_processed).length;
 
   const formatDate = (iso: string) => {
@@ -40,8 +50,23 @@ export function Dashboard() {
   };
 
   if (isLoading) return (
-    <div className="flex items-center justify-center h-64">
-      <LoadingSpinner size="lg" text="Loading dashboard..." />
+    <div className="space-y-8 animate-fade-in">
+      {/* Welcome header skeleton */}
+      <div>
+        <div className="h-8 w-64 bg-slate-800 rounded-lg animate-pulse" />
+        <div className="h-4 w-80 bg-slate-800/60 rounded mt-2 animate-pulse" />
+      </div>
+      {/* Stats skeleton */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[1,2,3,4].map(i => (
+          <div key={i} className="glass-card p-5 h-24 animate-pulse" />
+        ))}
+      </div>
+      {/* Cards skeleton */}
+      <div className="grid lg:grid-cols-2 gap-6">
+        <div className="glass-card p-6 h-64 animate-pulse" />
+        <div className="glass-card p-6 h-64 animate-pulse" />
+      </div>
     </div>
   );
 

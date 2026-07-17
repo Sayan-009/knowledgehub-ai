@@ -1,6 +1,10 @@
+import os
 import chromadb
 from chromadb.config import Settings
 from app.core.config import settings
+
+# Disable annoying telemetry warnings
+os.environ["ANONYMIZED_TELEMETRY"] = "False"
 import os
 
 _chroma_client = None

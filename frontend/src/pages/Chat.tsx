@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import {
   Plus, Trash2, Send, Bot, User as UserIcon,
-  MessageSquare, Loader2, ExternalLink, ChevronRight
+  MessageSquare, Loader2, ExternalLink, ChevronRight,
+  PanelLeftClose, PanelLeftOpen
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { chat as chatApi } from '../api/client';
@@ -94,6 +95,7 @@ export function Chat() {
   const [isLoadingSessions, setIsLoadingSessions] = useState(true);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -115,6 +117,22 @@ export function Chat() {
   }, [showToast]);
 
   useEffect(() => { loadSessions(); }, [loadSessions]);
+
+  // Auto-refresh sessions every 10 seconds for live title updates
+  useEffect(() => {
+    const interval = setInterval(() => {
+      chatApi.listSessions().then(res => {
+        setSessions(res.data);
+        if (activeSession) {
+          const updated = res.data.find((s: ChatSession) => s.id === activeSession.id);
+          if (updated && updated.title !== activeSession.title) {
+            setActiveSession(updated);
+          }
+        }
+      }).catch(() => {});
+    }, 10000);
+    return () => clearInterval(interval);
+  }, [activeSession]);
 
   const loadMessages = useCallback(async (sessionId: number) => {
     setIsLoadingMessages(true);
@@ -212,15 +230,28 @@ export function Chat() {
   const formatDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
   return (
-    <div className="h-[calc(100vh-6rem)] lg:h-[calc(100vh-4rem)] flex gap-4 animate-fade-in">
-      {/* Session Sidebar */}
-      <div className="w-72 flex-shrink-0 flex flex-col glass-card overflow-hidden hidden sm:flex">
+    <div className="h-[calc(100vh-6rem)] lg:h-[calc(100vh-4rem)] flex gap-0 animate-fade-in">
+      {/* Session Sidebar — Collapsible */}
+      <div
+        className={`flex-shrink-0 flex flex-col glass-card overflow-hidden transition-all duration-300 ease-in-out
+          ${sidebarOpen ? 'w-72 opacity-100 border-r border-slate-700/50' : 'w-0 opacity-0 border-none'}`}
+        style={{ minWidth: sidebarOpen ? '18rem' : '0' }}
+      >
         {/* Header */}
         <div className="px-4 py-3.5 border-b border-slate-700/50 flex items-center justify-between">
-          <h2 className="font-semibold text-white text-sm">Conversations</h2>
-          <Button size="sm" onClick={handleNewChat} className="!px-2.5 !py-1.5">
-            <Plus className="w-4 h-4" />
-          </Button>
+          <h2 className="font-semibold text-white text-sm whitespace-nowrap">Conversations</h2>
+          <div className="flex items-center gap-1.5">
+            <Button size="sm" onClick={handleNewChat} className="!px-2.5 !py-1.5">
+              <Plus className="w-4 h-4" />
+            </Button>
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/50 transition-all"
+              title="Close sidebar"
+            >
+              <PanelLeftClose className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Sessions list */}
@@ -262,6 +293,9 @@ export function Chat() {
         </div>
       </div>
 
+      {/* Spacer when sidebar is open */}
+      {sidebarOpen && <div className="w-4 flex-shrink-0" />}
+
       {/* Chat Window */}
       <div className="flex-1 flex flex-col glass-card overflow-hidden">
         {!activeSession ? (
@@ -282,6 +316,15 @@ export function Chat() {
           <>
             {/* Chat header */}
             <div className="px-5 py-3.5 border-b border-slate-700/50 flex items-center gap-3">
+              {!sidebarOpen && (
+                <button
+                  onClick={() => setSidebarOpen(true)}
+                  className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/50 transition-all mr-1"
+                  title="Open conversations"
+                >
+                  <PanelLeftOpen className="w-4 h-4" />
+                </button>
+              )}
               <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border border-indigo-500/30 flex items-center justify-center">
                 <Bot className="w-4 h-4 text-indigo-400" />
               </div>

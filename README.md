@@ -12,7 +12,7 @@ An AI-powered knowledge management platform. Upload documents, search semantical
 | Backend | FastAPI + SQLAlchemy (async) + SQLite |
 | Vector DB | ChromaDB |
 | Embeddings | sentence-transformers (all-MiniLM-L6-v2) |
-| LLM | Google Gemini 1.5 Flash |
+| LLM | Groq Llama 3 (llama-3.1-8b-instant) |
 | Auth | JWT + bcrypt |
 
 ---
@@ -21,7 +21,7 @@ An AI-powered knowledge management platform. Upload documents, search semantical
 
 - Python 3.11+
 - Node.js 18+ (tested with v20.15.0)
-- A free [Google Gemini API key](https://aistudio.google.com/)
+- A free [Groq API key](https://console.groq.com/)
 
 ---
 
@@ -34,7 +34,7 @@ cd backend
 
 # Copy and configure environment
 copy .env.example .env
-# Edit .env and add your GEMINI_API_KEY
+# Edit .env and add your GROQ_API_KEY
 
 # Install dependencies
 pip install -r requirements.txt
@@ -113,7 +113,7 @@ knowledgehub-ai/
 | Variable | Description | Default |
 |---|---|---|
 | `SECRET_KEY` | JWT signing secret | change this! |
-| `GEMINI_API_KEY` | Google Gemini API key | required |
+| `GROQ_API_KEY` | Groq API key | required |
 | `DATABASE_URL` | SQLite connection string | `sqlite+aiosqlite:///./knowledgehub.db` |
 | `UPLOAD_DIR` | File upload directory | `./uploads` |
 | `CHROMA_PERSIST_DIR` | ChromaDB storage path | `./chroma_data` |
