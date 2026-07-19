@@ -1,0 +1,78 @@
+graph TD
+    %% Styling Definitions
+    classDef frontend fill:#1e40af,stroke:#93c5fd,color:white,stroke-width:2px;
+    classDef backend fill:#065f46,stroke:#6ee7b7,color:white,stroke-width:2px;
+    classDef db fill:#92400e,stroke:#fcd34d,color:white,stroke-width:2px;
+    classDef ai fill:#4c1d95,stroke:#c4b5fd,color:white,stroke-width:2px;
+    classDef process fill:#374151,stroke:#d1d5db,color:white,stroke-width:1px,stroke-dasharray: 5 5;
+
+    %% 1. Frontend
+    subgraph Frontend["1. Frontend Client (React + Vite + Tailwind CSS)"]
+        UI[Web User Interface]:::frontend
+        Polling[Auto-Polling Mechanism]:::frontend
+    end
+
+    %% 2. API Gateway
+    subgraph Gateway["2. Backend Gateway (FastAPI)"]
+        API[REST API Endpoints]:::backend
+        Auth[JWT Stateless Authentication]:::backend
+    end
+
+    %% 3. Ingestion Pipeline
+    subgraph Ingestion["3. Data Ingestion Pipeline (Background Task)"]
+        Extract[Text Extraction: PyMuPDF]:::process
+        Chunk[Semantic Chunking: 1200 chars]:::process
+        EmbedDoc[Vector Embedding: sentence-transformers]:::ai
+    end
+
+    %% 4. Databases
+    subgraph Databases["4. Data Layer"]
+        SQLite[(SQLite: Users, Chats, Metadata)]:::db
+        Chroma[(ChromaDB: Vector Storage)]:::db
+    end
+
+    %% 5. RAG Pipeline
+    subgraph RAG["5. RAG Orchestration (Query Flow)"]
+        QueryEmbed[Embed User Query: sentence-transformers]:::ai
+        Search[Nearest Neighbor Search: Cosine Similarity]:::process
+        Prompt[Context Window Injection: System Prompting]:::process
+    end
+
+    %% 6. External AI
+    subgraph Inference["6. External Inference Engine"]
+        Groq[Groq API Model: Llama-3.1-8b-instant]:::ai
+    end
+
+    %% 7. MLOps
+    subgraph MLOps["7. MLOps Testing"]
+        Eval[evaluate_rag.py]:::process
+        Metrics[RAG Triad: Groundedness, Context & Answer Relevance]:::process
+    end
+
+    %% Connections - Frontend to Backend
+    UI -->|HTTP Requests| API
+    Polling -.->|Check Document Status| API
+    API <-->|Verify Token| Auth
+
+    %% Connections - Ingestion Flow
+    API -->|1. Upload PDF| Extract
+    Extract -->|2. Raw Text| Chunk
+    Chunk -->|3. Overlapping Segments| EmbedDoc
+    EmbedDoc -->|4. Store 384-D Vectors| Chroma
+    Extract -->|Update Status| SQLite
+
+    %% Connections - RAG Flow
+    UI -->|1. Ask Question| API
+    API -->|2. Process Query| QueryEmbed
+    QueryEmbed -->|3. Convert to Math| Search
+    Search <-->|4. Fetch Top 15 Matches| Chroma
+    Search -->|5. Pass Context| Prompt
+    Prompt -->|6. Send Constrained Prompt| Groq
+    Groq -->|7. Generate Hallucination-Free Answer| UI
+
+    %% Connections - Database Auth
+    Auth <--> SQLite
+
+    %% Connections - MLOps
+    Eval -->|Run Automated Queries| API
+    Eval -->|Generate Scores| Metrics
